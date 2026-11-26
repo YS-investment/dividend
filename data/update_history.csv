@@ -5,3 +5,10 @@ started_at,finished_at,status,mode,raw_rows,final_rows,enrichment_failures,macro
 2026-11-20T05:59:54.649527+00:00,2026-11-20T06:03:19.581970+00:00,success,reprocess,5686,386,1,fetched,0.04335,0.04063,
 2026-11-20T06:04:36.212703+00:00,2026-11-20T06:12:48.334353+00:00,success,reprocess,5686,386,0,fetched,0.04335,0.04063,
 2026-11-22T20:00:09.975623+00:00,2026-11-22T20:05:27.214810+00:00,success,scrape,5674,387,0,fetched,0.04336,0.04063,
+2026-11-23T20:00:11.085643+00:00,2026-11-23T20:02:46.482873+00:00,failed,scrape,,,,fetched,0.04336,0.04063,"ValueError: Data validation failed:
+Missing columns: {'Payout Freq.', 'Div. Yield', 'Div. Growth', 'Payout Ratio', 'Div. ($)'}"
+2026-11-24T20:00:05.530593+00:00,2026-11-24T20:02:38.548573+00:00,failed,scrape,,,,fetched,0.04337,0.04063,"ValueError: Data validation failed:
+Missing columns: {'Div. ($)', 'Payout Ratio', 'Div. Growth', 'Div. Yield', 'Payout Freq.'}"
+2026-11-25T20:00:09.243249+00:00,2026-11-25T20:02:45.306751+00:00,failed,scrape,,,,fetched,0.04337,0.04063,"ValueError: Data validation failed:
+Missing columns: {'Div. Growth', 'Div. Yield', 'Payout Freq.', 'Payout Ratio', 'Div. ($)'}"
+2026-11-26T20:00:09.592443+00:00,2026-11-26T20:05:07.580713+00:00,success,scrape,5662,380,0,fetched,0.04337,0.04063,
