@@ -12,3 +12,4 @@ Missing columns: {'Div. ($)', 'Payout Ratio', 'Div. Growth', 'Div. Yield', 'Payo
 2026-11-25T20:00:09.243249+00:00,2026-11-25T20:02:45.306751+00:00,failed,scrape,,,,fetched,0.04337,0.04063,"ValueError: Data validation failed:
 Missing columns: {'Div. Growth', 'Div. Yield', 'Payout Freq.', 'Payout Ratio', 'Div. ($)'}"
 2026-11-26T20:00:09.592443+00:00,2026-11-26T20:05:07.580713+00:00,success,scrape,5662,380,0,fetched,0.04337,0.04063,
+2026-11-29T20:00:10.418937+00:00,2026-11-29T20:05:07.943310+00:00,success,scrape,5654,379,0,fetched,0.04338,0.04063,
