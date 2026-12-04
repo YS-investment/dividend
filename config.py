@@ -228,6 +228,33 @@ class AppConfig:
     KR_DART_RATE_S = 1.0                           # seconds between DART calls (limit 20,000/day)
     KR_KIS_DIVIDEND_SINCE = "20020101"             # KIS 예탁원 배당일정 history start
 
+    # ===== Korean screening (modules/kr/metrics.py, processor.py; kr-dividend-consultant skill) =====
+    # Macro (ECOS, modules/kr/macro.py -> data/kr/macro_kr.json)
+    KR_ECOS_RATE = ("721Y001", "5050000", "M")     # 국고채 10년 (월평균, %)
+    KR_ECOS_CPI = ("901Y009", "0", "M")            # 소비자물가지수 총지수 (2020=100)
+    KR_MACRO_FALLBACK_RATE = 0.032                 # used only if ECOS never succeeded
+    KR_MACRO_FALLBACK_CPI = 0.025
+    # Dividend tax for a Korean resident on Korean dividends: 소득세 14% + 지방세 1.4%
+    KR_DOMESTIC_DIVIDEND_TAX = 0.154
+    KR_STALE_DATA_DAYS = 7                         # KR data is rebuilt by hand, not daily
+    KR_DIV_JUMP_RATIO = 1.5                        # latest FY DPS > 1.5x prior FY -> Div_Jump flag
+    # Crises tested on annual DPS: label -> (base FY, FYs that must stay >= base x (1 - cut threshold))
+    KR_CRISIS_YEARS = {'2008 금융위기': (2007, (2008, 2009)), '2020 코로나': (2019, (2020, 2021))}
+    KR_GROWTH_MIN_MARCAP_KRW = 10_000_000_000_000  # growth track large-cap option: 10조
+    KR_TELECOM_CODES = ("017670", "030200", "032640")  # SKT, KT, LG U+
+    KR_CYCLICAL_SECTORS = ("금속", "화학", "건설", "운송·창고", "비금속")
+    # Same schema as SECTOR_RULES; keys are the Sector_Group values set by modules/kr/processor.py
+    KR_SECTOR_RULES = {
+        'kr_general':   {'max_nd_ebitda': 3.5, 'min_int_cov': 5.0, 'coverage': 'fcf', 'min_coverage': None, 'payout_max': None,     'exempt_eps_roe': False},
+        'kr_cyclical':  {'max_nd_ebitda': 2.0, 'min_int_cov': 5.0, 'coverage': 'fcf', 'min_coverage': None, 'payout_max': None,     'exempt_eps_roe': False},
+        'kr_telecom':   {'max_nd_ebitda': 3.5, 'min_int_cov': 5.0, 'coverage': 'fcf', 'min_coverage': None, 'payout_max': 0.80,     'exempt_eps_roe': False},
+        'kr_utility':   {'max_nd_ebitda': 6.5, 'min_int_cov': 2.0, 'coverage': 'eps', 'min_coverage': None, 'payout_max': 0.60,     'exempt_eps_roe': False},
+        'kr_bank':      {'max_nd_ebitda': None, 'min_int_cov': None, 'coverage': 'eps', 'min_coverage': None, 'payout_max': 0.50,   'exempt_eps_roe': False},
+        'kr_financial': {'max_nd_ebitda': None, 'min_int_cov': None, 'coverage': 'eps', 'min_coverage': None, 'payout_max': 0.60,   'exempt_eps_roe': False},
+        'kr_holding':   {'max_nd_ebitda': 3.5, 'min_int_cov': 5.0, 'coverage': 'eps', 'min_coverage': None, 'payout_max': 0.70,     'exempt_eps_roe': False},
+        'kr_reit':      {'max_nd_ebitda': 6.5, 'min_int_cov': 2.0, 'coverage': 'ocf', 'min_coverage': 1.2,  'payout_max': 'exempt', 'exempt_eps_roe': True},
+    }
+
 
 @dataclass
 class BacktestConfig:

@@ -18,6 +18,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Re-process/enrich only, reusing the last raw scrape (~3 min, no Selenium)
 .venv/Scripts/python.exe -c "from modules.data_collector import DividendDataCollector; DividendDataCollector().update_all_data(use_scraping=False)"
+
+# Korean data: rebuild data/kr/final_kr.csv from local KIS/DART/KRX caches + fresh yfinance prices + ECOS macro (~2 min)
+.venv/Scripts/python.exe -m modules.kr.metrics
 ```
 
 No test suite or linter is configured. Page smoke test: `streamlit.testing.v1.AppTest.from_file('pages/<page>.py').run()` and check `at.exception`.
@@ -96,6 +99,15 @@ Claude Code skill (Korean) with 4 modes: `screen.py`, `stock.py`, `portfolio.py`
 - Judgments live in the scripts; the skill only explains them. Add new logic to the scripts or modules, not to the markdown.
 - Personal holdings go in repo-root `holdings.csv` (`symbol,shares`), which is gitignored.
 
+### Korean stocks ([modules/kr/](modules/kr/), design [docs/kr_design.md](docs/kr_design.md))
+
+All Korean data lives in gitignored `data/kr/` (the repo is public; KRX raw data must not be published). Collection (`universe.py`, `dart_collector.py`, `kis_dividends.py`) fills `data/kr/cache/`; screening reuses the US code by writing **the same column names**:
+
+- `macro.py` — ECOS (`.env` `ECOS_API_KEY`): 10Y KTB 3Y MA + 5Y annualized CPI → `data/kr/macro_kr.json`.
+- `metrics.py` — `build()` → `data/kr/final_kr.csv` (~500 common stocks). Annual DPS from KIS rounds (fiscal year: a 결산 record date in Jan–Apr belongs to the prior year; split-adjusted by face value); payout from DART `alotMatter` (holding companies: separate basis); coverage/leverage/growth from DART `fnlttSinglAcntAll`; 소각 → `Net_Buyback_Yield`; prices/timing from yfinance `.KS`/`.KQ`. Korean-only columns: `DPS`, `Pay_Schedule`, `Div_Jump`, `High_Div_Tax`, `Div_Data_Conflict`, `Div_Special_Count`, `Pref_*`, `Yield_Prev_FY`.
+- `processor.py` — `load_prepared()` = data_processor's add_* chain **without** `add_sector_group`/`add_crisis_test` (Sector_Group `kr_*` and Crisis_* come from metrics). `_rule()` looks up `kr_*` groups in `AppConfig.KR_SECTOR_RULES`.
+- Skill [.claude/skills/kr-dividend-consultant/](.claude/skills/kr-dividend-consultant/SKILL.md): same 4 modes and JSON contract as the US skill; its `_common.py` imports `action`/`cap_weights`/`emit` from the US `_common.py` so labels can't drift. Tracks in `track_params()` follow kr_design §3. Holdings: gitignored `holdings_kr.csv`.
+
 ### Data files ([data/](data/))
 
 - `final_df2.csv` — App dataset (~380 rows). `MIN_EXPECTED_STOCKS` validates the *raw* scrape (~5,700 rows), not this.
@@ -118,4 +130,5 @@ Claude Code skill (Korean) with 4 modes: `screen.py`, `stock.py`, `portfolio.py`
 - **Share-class duplicates**: the universe can hold two classes of one company (currently `MKC` and `MKC.V`), counted as separate rows. Unresolved.
 - **Don't replace `Div. Gr. Years` with a yfinance count**: counting increases from yfinance dividend history badly undercounts (KO 64 → 23 years, PH 70 → 9) because of gaps in its long history. Keep the StockAnalysis value.
 - **Windows console encoding**: set `PYTHONIOENCODING=utf-8` (or reconfigure stdout as `local_update.py` does) — the pipeline prints ✓/⚠ and Korean text.
+- **KR dividend edge cases** (`modules/kr/metrics.py`): the current rate is max(last complete FY total, current FY so far), so companies switching to quarterly/interim payouts in 2026 aren't undercounted. Specials are marked only for multi-payment payers (> 2× both the previous f+1 max and the same round a year earlier, and not sustained the next year); the special round keeps its regular part. If our latest FY DPS is ≥ 1.3× the KRX snapshot DPS, the history is rescaled (unadjusted bonus issue/split). Many Korean companies raised FY2025 dividends sharply (2026 separate-taxation rule) — `Div_Jump` flags it and inflates 5Y CAGR.
 - Scraper XPaths live in `AppConfig.SCRAPER_XPATHS` etc.; when StockAnalysis.com changes layout, probe with `find_xpaths.py` / `debug_scraper*.py`. The site now labels the dividend column `Dividend`; `collect_stockanalysis_data` renames it back to `Div. ($)` after concatenating pages (validation requires it).

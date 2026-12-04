@@ -49,7 +49,9 @@ def add_sector_group(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _rule(group: str) -> dict:
-    return AppConfig.SECTOR_RULES.get(group, AppConfig.SECTOR_RULES['general'])
+    """SECTOR_RULES entry; Korean groups (kr_*) come from KR_SECTOR_RULES."""
+    return (AppConfig.SECTOR_RULES.get(group) or AppConfig.KR_SECTOR_RULES.get(group)
+            or AppConfig.SECTOR_RULES['general'])
 
 
 def _col(df: pd.DataFrame, name: str) -> pd.Series:
